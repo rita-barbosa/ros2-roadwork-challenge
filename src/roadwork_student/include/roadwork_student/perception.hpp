@@ -1,5 +1,6 @@
-// Perception building blocks used by sense_node (ROS-free): panel state and
-// beacon geometry cache.
+// Perception building blocks used by sense_node (ROS-free): panel
+// classification and temporal GO confirmation, beacon geometry cache, LiDAR
+// projection/clustering and ego-motion-compensated radar tracking.
 #pragma once
 #include <limits>
 #include <string>

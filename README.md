@@ -7,16 +7,14 @@ passes the works on the left, brakes for an obstacle that appears during the
 crossing, returns to its lane and stops at the goal. The simulator, evaluator and
 external message contracts are the supplied Student v2 workspace (unchanged).
 
-- **D1** (S1–S2) is preserved as git tag `d1-submission`, evidence in `results/d1/`.
+- **D1** (S1–S2) is preserved with evidence in `results/d1/`, report in `report/`, video in `video/`.
 - **D2** (S1–S5) is the current `main`, evidence in `results/d2/` (overview in
   [`results/d2/SUMMARY.md`](results/d2/SUMMARY.md)).
 
 ## Status
 
 All final-method ROS runs pass with no collision, off-road, entry, lane or speed
-violation: **15/15 default runs** and **54/54 variation runs** (work_shift ±2,
-traffic_speed 2/4, noise 0.05); the offline closed-loop suite passes 378/378.
-Numbers below are mean values over seeds 1–3 of the default set
+violation. Numbers below are mean values over seeds 1–3 of the default set
 ([`results/d2/SUMMARY.md`](results/d2/SUMMARY.md)).
 
 | Scenario | Behaviour | D2 evidence (default set) |
@@ -25,7 +23,7 @@ Numbers below are mean values over seeds 1–3 of the default set
 | S2 STOP → GO | Approaches and holds 1 m before the entry line while STOP/UNKNOWN/stale; enters after 3 consecutive GO frames | 3/3, 29.6 s, GO confirmed 0.22 s after the event |
 | S3 opposing traffic | Radar tracks the oncoming car; YIELD at the line until it has passed the opposing-lane interval; then bypass | 3/3, 37.6 s, ≈17 s yielding, 1.69 m to the car |
 | S4 missing information | Blank camera → WAIT_GO, stale beacon detected at t = 2.7 s → no entry; resumes when fresh GO and beacon return | 3/3, 27.2 s, resumes 0.20 s after recovery |
-| S5 obstacle during traversal | LiDAR corridor check detects it on the next scan, BLOCKED: brakes to a 2.5 m standoff, waits, resumes 0.3 s after it disappears | 3/3, 32.3 s, detected within one scan, 1.97 m to the obstacle |
+| S5 obstacle during traversal | LiDAR corridor check detects it on the next scan, BLOCKED: brakes to a 2.5 m standoff, waits; the corridor is released after 0.3 s clear and the vehicle moves again 0.35-0.45 s after the obstacle disappears | 3/3, 32.3 s, detected within one scan, 1.97 m to the obstacle |
 
 Ablations (same seeds): without the radar gap check S3 collides 3/3; without the
 LiDAR corridor check S5 collides 3/3. Offline, the no-gap variant survives only at
@@ -34,7 +32,7 @@ when the vehicle reaches the line, so the corridor check alone holds it; at 2–
 the car is still out of LiDAR range at commitment. Tracking error to the planned
 path is 0.06–0.09 m mean and ≤ 0.30 m max (the maximum occurs in the lane
 changes). Node loss: killing `sense`, `plan` or `act` mid-bypass at 3.5 m/s stops
-the vehicle within 1.45 s / 3.0 m (≤ 5 cm lateral drift); after the node is
+the vehicle within 1.45 s / 3.0 m (≤ 0.051 m lateral drift); after the node is
 restarted the episode completes without violations.
 
 ## Requirements
@@ -166,20 +164,12 @@ ROS distro, CPU and memory per set; `summary.md` is the per-set table;
 Single sets can be run directly:
 `EXTRA_ARGS="work_shift:=-2.0" bash scripts/run_episodes.sh results/tmp "1 5" "1 2"`.
 
-Notes on the committed evidence: it was produced from a clean checkout of
-commit `63c8bf9` (recorded as `d1-submission-4-g63c8bf9` in `run.json` and
-`environment.txt`), so the raw `launch.log` files name that checkout's
-`result_path`. The simulator clock starts before the solution nodes are up, so
-first motion varies by up to ≈ 0.5 s between runs. `rejected_commands` counts
-startup ticks only: in all 72 recorded runs the largest gap between consecutive
-`/vehicle/command` messages from 0.5 s before first motion onward is 0.10 s (the
-simulator rejects commands older than 0.30 s); the only longer gaps follow a
-command Act stamped t = 0 before `/clock` arrived.
-
 ### Replay a recorded episode in RViz
 
-Bags contain the sensor, internal and command topics but not `/clock` or `/tf`;
-`scripts/replay_tf.py` rebuilds both from the recorded odometry:
+Bags contain odometry, beacon, radar, LiDAR, the internal `/solution/*` topics,
+`/vehicle/command` and `/challenge/metrics`, but not the camera image (the RViz
+image panel stays empty in replay), `/clock` or `/tf`; `scripts/replay_tf.py`
+rebuilds `/clock` and `/tf` from the recorded odometry:
 
 ```bash
 ros2 bag play results/d2/default/s5_seed1/bag &
@@ -189,7 +179,7 @@ rviz2 -d src/roadwork_student/rviz/solution.rviz --ros-args -p use_sim_time:=tru
 
 ## Repository layout
 
-```
+```text
 src/roadwork_student/            three nodes (src/), algorithms (include/roadwork_student/),
                                  config/, launch/, rviz/, test/
 src/roadwork_student_interfaces/ Scene, Track, Obstacle, Plan
@@ -197,7 +187,9 @@ src/roadwork_{core,sim,interfaces}/  supplied simulator, evaluator, external con
 scripts/                         run_episodes.sh, run_d2.sh, analyze_bag.py, summarize_results.py,
                                  d2_report.py, replay_tf.py, check_environment.sh
 results/d1/, results/d2/         evidence (D1: S1–S2; D2: S1–S5, variations, ablations)
-docs/                            assignment, scenarios, interfaces, architecture, D1 report
+docs/                            assignment, scenarios, interfaces, architecture
+report/                          delivery reports (LNCS PDF)
+video/                           delivery videos
 ```
 
 ## Changes since D1
@@ -220,7 +212,23 @@ docs/                            assignment, scenarios, interfaces, architecture
 [Architecture and decision model](docs/ARCHITECTURE.md#implemented-architecture-d2-s1s5) ·
 [interfaces, topics, QoS, parameters](docs/INTERFACES.md#topics-used-by-the-student-solution) ·
 [scenarios](docs/SCENARIOS.md) · [assignment](docs/ASSIGNMENT.md) ·
-[acceptance checklist](docs/ACCEPTANCE.md) · [D1 report](docs/report_d1_1220841_1220962.pdf)
+[acceptance checklist](docs/ACCEPTANCE.md) · [D1 report](report/report_d1_1220841_1220962.pdf) ·
+[D1 video](video/video-delivery-1.mp4)· [D2 report](report/report_d2_1220841_1220962.pdf) ·
+[D2 video](video/video-delivery-2.mp4)
+
+## Contributions, reuse and AI assistance
+
+- **Reused code**: the supplied Student v2 workspace (`roadwork_core`,
+  `roadwork_sim`, `roadwork_interfaces`, the `docs/` brief and the empty node entry points), used unchanged.
+- **Libraries**: ROS 2 Jazzy (`rclcpp`, `nav_msgs`, `sensor_msgs`,
+  `geometry_msgs`, `std_msgs`, `visualization_msgs`, `launch_ros`; for the
+  evidence scripts `rclpy`, `rosbag2_py` with MCAP storage, `tf2_msgs`), the
+  C++17 standard library and the Python 3 standard library. No third-party
+  algorithm libraries.
+- **AI assistance**, used for:
+  - generating tests;
+  - writing code, such as the data structures declared in `include/`;
+  - updating the documentation in `docs/` to match the implemented architecture.
 
 Only `act_node` publishes `/vehicle/command`. All solution nodes run on
 simulation time. The simulator is an educational 2D model with exact odometry and

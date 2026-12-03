@@ -39,8 +39,7 @@ package. Debug markers and evaluator results must never feed the algorithm.
 Three independent C++ executables in `roadwork_student`, each a thin ROS adapter
 around ROS-free algorithm headers in `include/roadwork_student/` (unit-tested and
 closed-loop-tested without a ROS graph). Internal contracts live in
-`roadwork_student_interfaces`; `roadwork_interfaces` is unchanged. The D1 state is
-preserved as the git tag `d1-submission`.
+`roadwork_student_interfaces`; `roadwork_interfaces` is unchanged.
 
 ```mermaid
 flowchart LR
@@ -136,6 +135,9 @@ stateDiagram-v2
   FINAL --> GOAL: x ≥ 80.1, v < 0.15
   BYPASS --> WAIT_INFO: LiDAR stale after commitment
   WAIT_INFO --> BYPASS: LiDAR fresh
+  APPROACH --> YIELD: committed, new conflict (or radar stale: WAIT_INFO), can stop before opposing lane
+  BYPASS --> YIELD: same, before the opposing lane
+  YIELD --> BYPASS: committed, gap safe again
 ```
 
 (Waiting states are checked in the order WAIT_GO → WAIT_INFO → YIELD → BLOCKED,
