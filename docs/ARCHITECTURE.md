@@ -70,12 +70,13 @@ flowchart LR
   than `max_assoc_dt` (0.15 s) from every odometry sample is rejected. In the
   simulator odometry, radar and LiDAR share the tick stamp, so the association is
   exact unless the sensor message is processed before its odometry; then the gap
-  is one odometry period (0.05 s, measured: `lidar_pose_dt_max` = 0.05 s in the
-  D2 runs). The resulting error is ≤ ½·a·Δt² ≈ 4 mm along track plus a heading
-  error of yaw-rate·Δt (≤ 0.015 rad at the bypass curvature), i.e. ≈ 0.18 m
-  laterally at 12 m range and ≈ 0.6 m at the 40 m LiDAR limit. Using the newest
-  pose for a 0.1 s old scan instead would shift every return by v·Δt ≈ 0.35 m
-  along track. Each Scene block keeps its original sensor stamp and the
+  is usually one odometry period (0.05 s). In 3 of the 72 D2 ROS runs
+  `lidar_pose_dt_max` / `radar_pose_dt_max` reached two periods (0.1 s), still
+  below the 0.15 s rejection limit. At 0.1 s the error is ≤ ½·a·Δt² ≈ 15 mm along
+  track plus a heading error of yaw-rate·Δt (≤ 0.03 rad at the bypass curvature),
+  i.e. ≈ 0.36 m laterally at 12 m range and ≈ 1.2 m at the 40 m LiDAR limit (half
+  of that for a 0.05 s gap). Using the newest pose for a 0.1 s old scan instead
+  would shift every return by v·Δt ≈ 0.35 m along track. Each Scene block keeps its original sensor stamp and the
   association gap (`*_pose_dt`), so Plan judges freshness itself.
 - **Panel** (unchanged from D1): single-frame classifier on an inner disc with a
   background-ring check (≥80 % green → GO, ≥80 % red → STOP, otherwise UNKNOWN);

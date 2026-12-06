@@ -219,12 +219,11 @@ video/                           delivery videos
 ## Contributions, reuse and AI assistance
 
 - **Reused code**: the supplied Student v2 workspace (`roadwork_core`,
-  `roadwork_sim`, `roadwork_interfaces`, the `docs/` brief and the empty node entry points), used unchanged.
+  `roadwork_sim`, `roadwork_interfaces`), used unchanged.
 - **Libraries**: ROS 2 Jazzy (`rclcpp`, `nav_msgs`, `sensor_msgs`,
   `geometry_msgs`, `std_msgs`, `visualization_msgs`, `launch_ros`; for the
   evidence scripts `rclpy`, `rosbag2_py` with MCAP storage, `tf2_msgs`), the
-  C++17 standard library and the Python 3 standard library. No third-party
-  algorithm libraries.
+  C++17 standard library and the Python 3 standard library.
 - **Contributions**: The work was split between perception on one side and planning and acting on the other: one member developed the sense node and the other the plan-and-act node. The remaining deliverables (the report, the evidence and the video) were shared between both members.
 - **AI assistance**, used for:
   - generating tests and auxiliar scripts;
