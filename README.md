@@ -225,8 +225,9 @@ video/                           delivery videos
   evidence scripts `rclpy`, `rosbag2_py` with MCAP storage, `tf2_msgs`), the
   C++17 standard library and the Python 3 standard library. No third-party
   algorithm libraries.
+- **Contributions**: The work was split between perception on one side and planning and acting on the other: one member developed the sense node and the other the plan-and-act node. The remaining deliverables (the report, the evidence and the video) were shared between both members.
 - **AI assistance**, used for:
-  - generating tests;
+  - generating tests and auxiliar scripts;
   - writing code, such as the data structures declared in `include/`;
   - updating the documentation in `docs/` to match the implemented architecture.
 
